@@ -22,13 +22,13 @@ const MAC_DEFAULT_TARGET_ASAR = '/Applications/Antigravity.app/Contents/Resource
 const DEFAULT_STATE_DIR = getDefaultStateDir();
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 
-function resolveAsarInInstallDir(dir) {
+function resolveAsarInInstallDir(dir, pathImpl = path) {
   if (!dir) return null;
-  const resolved = path.resolve(String(dir));
+  const resolved = pathImpl.resolve(String(dir));
   const candidates = [
-    path.join(resolved, 'resources', 'app.asar'),
-    path.join(resolved, 'app.asar'),
-    path.join(resolved, 'Contents', 'Resources', 'app.asar')
+    pathImpl.join(resolved, 'resources', 'app.asar'),
+    pathImpl.join(resolved, 'app.asar'),
+    pathImpl.join(resolved, 'Contents', 'Resources', 'app.asar')
   ];
   if (/app\.asar$/i.test(resolved)) candidates.unshift(resolved);
   return candidates;
@@ -45,11 +45,12 @@ function detectDefaultTargetAsar({
     return MAC_DEFAULT_TARGET_ASAR;
   }
 
+  const pathImpl = path.win32;
   const candidates = [];
   const seen = new Set();
   const pushCandidate = (p) => {
     if (!p) return;
-    const norm = path.resolve(p);
+    const norm = pathImpl.resolve(p);
     const key = norm.toLowerCase();
     if (!seen.has(key)) {
       seen.add(key);
@@ -57,14 +58,14 @@ function detectDefaultTargetAsar({
     }
   };
   const pushDir = (dir) => {
-    for (const c of resolveAsarInInstallDir(dir) || []) pushCandidate(c);
+    for (const c of resolveAsarInInstallDir(dir, pathImpl) || []) pushCandidate(c);
   };
 
   pushDir(env.ANTIGRAVITY_INSTALL_DIR);
   pushDir(env.ANTIGRAVITY_HOME);
 
-  const localAppData = env.LOCALAPPDATA || path.join(homedir, 'AppData', 'Local');
-  pushCandidate(path.join(localAppData, 'Programs', 'antigravity', 'resources', 'app.asar'));
+  const localAppData = env.LOCALAPPDATA || pathImpl.join(homedir, 'AppData', 'Local');
+  pushCandidate(pathImpl.join(localAppData, 'Programs', 'antigravity', 'resources', 'app.asar'));
 
   const registryRoots = [
     'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall',
@@ -81,14 +82,14 @@ function detectDefaultTargetAsar({
         const match = line.match(/^\s*(InstallLocation|DisplayIcon)\s+REG_\w+\s+(.+)$/i);
         if (!match) continue;
         let val = match[2].trim().replace(/,-?\d+$/, '').trim().replace(/^"|"$/g, '');
-        if (/Antigravity\.exe$/i.test(val)) val = path.dirname(val);
+        if (/Antigravity\.exe$/i.test(val)) val = pathImpl.dirname(val);
         pushDir(val);
       }
     } catch {}
   }
 
-  if (env.ProgramFiles) pushDir(path.join(env.ProgramFiles, 'Antigravity'));
-  if (env['ProgramFiles(x86)']) pushDir(path.join(env['ProgramFiles(x86)'], 'Antigravity'));
+  if (env.ProgramFiles) pushDir(pathImpl.join(env.ProgramFiles, 'Antigravity'));
+  if (env['ProgramFiles(x86)']) pushDir(pathImpl.join(env['ProgramFiles(x86)'], 'Antigravity'));
   for (const drive of ['C', 'D', 'E', 'F']) {
     pushDir(`${drive}:\\Programs\\Antigravity`);
     pushDir(`${drive}:\\Antigravity`);
@@ -100,7 +101,7 @@ function detectDefaultTargetAsar({
     } catch {}
   }
 
-  return path.join(localAppData, 'Programs', 'antigravity', 'resources', 'app.asar');
+  return pathImpl.join(localAppData, 'Programs', 'antigravity', 'resources', 'app.asar');
 }
 
 const DEFAULT_TARGET_ASAR = detectDefaultTargetAsar();

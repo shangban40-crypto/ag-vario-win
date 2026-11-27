@@ -72,22 +72,22 @@ test('sqlite-reader: toSqliteFileUri produces valid file:/// URI for paths with 
 });
 
 test('install: detectDefaultTargetAsar finds Windows Antigravity via env or registry', () => {
-  const expectedEnvAsar = path.resolve('D:\\Custom\\Antigravity\\resources\\app.asar');
+  const expectedEnvAsar = path.win32.resolve('D:\\Custom\\Antigravity\\resources\\app.asar');
   const fromEnv = detectDefaultTargetAsar({
     platform: 'win32',
     env: { ANTIGRAVITY_INSTALL_DIR: 'D:\\Custom\\Antigravity', LOCALAPPDATA: 'C:\\Users\\A\\AppData\\Local' },
     homedir: 'C:\\Users\\A',
-    fsImpl: { existsSync: (p) => path.resolve(p) === expectedEnvAsar },
+    fsImpl: { existsSync: (p) => path.win32.resolve(p) === expectedEnvAsar },
     execFileSyncFn: () => ''
   });
   assert.equal(fromEnv, expectedEnvAsar);
 
-  const expectedRegAsar = path.resolve('E:\\Apps\\Antigravity\\resources\\app.asar');
+  const expectedRegAsar = path.win32.resolve('E:\\Apps\\Antigravity\\resources\\app.asar');
   const fromReg = detectDefaultTargetAsar({
     platform: 'win32',
     env: { LOCALAPPDATA: 'C:\\Users\\A\\AppData\\Local' },
     homedir: 'C:\\Users\\A',
-    fsImpl: { existsSync: (p) => path.resolve(p) === expectedRegAsar },
+    fsImpl: { existsSync: (p) => path.win32.resolve(p) === expectedRegAsar },
     execFileSyncFn: () =>
       '    DisplayIcon    REG_SZ    "E:\\Apps\\Antigravity\\Antigravity.exe",0\r\n'
   });
